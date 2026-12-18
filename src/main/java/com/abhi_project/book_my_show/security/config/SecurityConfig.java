@@ -176,7 +176,19 @@ public class SecurityConfig {
                     "/api/users/**"
                 ).hasRole("ADMIN")
 
-                .requestMatchers("/api/bookings/**").hasRole("CUSTOMER")
+                // Booking endpoints
+
+                .requestMatchers(
+                "/api/bookings",
+                            "/api/bookings/**"
+                ).hasRole("CUSTOMER")
+
+                // Payment endpoints
+
+                .requestMatchers(
+                "/api/payments",
+                            "/api/payments/**"
+                ).hasRole("CUSTOMER")
 
                 // Reject unconfigured endpoints
 
