@@ -191,6 +191,12 @@ public class SecurityConfig {
                     "/api/cancellations/**"
                 ).hasRole("CUSTOMER")
 
+                .requestMatchers(
+                    HttpMethod.GET,
+        "/api/tickets",
+                    "/api/tickets/**"
+                ).hasRole("CUSTOMER")
+
                 // Reject unconfigured endpoints
 
                 .anyRequest().denyAll()
