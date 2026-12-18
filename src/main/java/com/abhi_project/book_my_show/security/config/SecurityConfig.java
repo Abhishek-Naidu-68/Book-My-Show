@@ -1,4 +1,3 @@
-
 package com.abhi_project.book_my_show.security.config;
 
 import java.util.Base64;
@@ -53,8 +52,7 @@ public class SecurityConfig {
 
         DaoAuthenticationProvider provider =
                 new DaoAuthenticationProvider(
-                        userDetailsService
-                );
+                        userDetailsService);
 
         provider.setPasswordEncoder(passwordEncoder);
 
@@ -69,23 +67,21 @@ public class SecurityConfig {
                 Base64.getDecoder().decode(secret);
 
         if (decodedKey.length < 32) {
+
             throw new IllegalArgumentException(
-                    "JWT secret must contain at least 32 bytes"
-            );
+                    "JWT secret must contain at least 32 bytes");
         }
 
         return new SecretKeySpec(
                 decodedKey,
-                "HmacSHA256"
-        );
+                "HmacSHA256");
     }
 
     @Bean
     public JwtEncoder jwtEncoder(SecretKey secretKey) {
 
         return new NimbusJwtEncoder(
-                new ImmutableSecret<>(secretKey)
-        );
+                new ImmutableSecret<>(secretKey));
     }
 
     @Bean
@@ -98,9 +94,7 @@ public class SecurityConfig {
 
         decoder.setJwtValidator(
                 JwtValidators.createDefaultWithIssuer(
-                        "book-my-show"
-                )
-        );
+                        "book-my-show"));
 
         return decoder;
     }
@@ -111,6 +105,7 @@ public class SecurityConfig {
             UserRepository userRepository) throws Exception {
 
         http
+
             .csrf(AbstractHttpConfigurer::disable)
 
             .formLogin(AbstractHttpConfigurer::disable)
@@ -119,8 +114,7 @@ public class SecurityConfig {
 
             .sessionManagement(session ->
                 session.sessionCreationPolicy(
-                    SessionCreationPolicy.STATELESS
-                )
+                    SessionCreationPolicy.STATELESS)
             )
 
             .authorizeHttpRequests(auth -> auth
@@ -133,7 +127,7 @@ public class SecurityConfig {
                     "/api/auth/login"
                 ).permitAll()
 
-                // Public movie and cinema discovery
+                // Public discovery endpoints
 
                 .requestMatchers(
                     HttpMethod.GET,
@@ -145,14 +139,14 @@ public class SecurityConfig {
                     "/api/shows/**"
                 ).permitAll()
 
-                // Administrative endpoints
+                // Administrator endpoints
 
                 .requestMatchers(
                     "/api/admin/**",
                     "/api/health/**"
                 ).hasRole("ADMIN")
 
-                // Administrative modification operations
+                // Administrator modification operations
 
                 .requestMatchers(
                     "/api/cities/**",
@@ -176,7 +170,32 @@ public class SecurityConfig {
                     "/api/users/**"
                 ).hasRole("ADMIN")
 
-                .requestMatchers("/api/bookings/**").hasRole("CUSTOMER")
+                // Booking endpoints
+
+                .requestMatchers(
+                    "/api/bookings",
+                    "/api/bookings/**"
+                ).hasRole("CUSTOMER")
+
+                // Payment endpoints
+
+                .requestMatchers(
+                    "/api/payments",
+                    "/api/payments/**"
+                ).hasRole("CUSTOMER")
+
+                // Cancellation and refund endpoints
+
+                .requestMatchers(
+                    "/api/cancellations",
+                    "/api/cancellations/**"
+                ).hasRole("CUSTOMER")
+
+                .requestMatchers(
+                    HttpMethod.GET,
+        "/api/tickets",
+                    "/api/tickets/**"
+                ).hasRole("CUSTOMER")
 
                 // Reject unconfigured endpoints
 
@@ -184,23 +203,22 @@ public class SecurityConfig {
             )
 
             .oauth2ResourceServer(oauth -> oauth
+
                 .jwt(jwt -> jwt
+
                     .jwtAuthenticationConverter(token -> {
 
                         User user = userRepository
                                 .findByEmailIgnoreCase(
-                                        token.getSubject()
-                                )
+                                        token.getSubject())
                                 .orElseThrow(() ->
                                     new BadCredentialsException(
-                                        "Invalid account"
-                                    )
-                                );
+                                        "Invalid account"));
 
                         if (!user.isActive()) {
+
                             throw new BadCredentialsException(
-                                    "Account is inactive"
-                            );
+                                    "Account is inactive");
                         }
 
                         Number tokenUserId =
@@ -211,19 +229,17 @@ public class SecurityConfig {
                                     != user.getId().longValue()) {
 
                             throw new BadCredentialsException(
-                                    "Invalid token identity"
-                            );
+                                    "Invalid token identity");
                         }
 
                         return new JwtAuthenticationToken(
                                 token,
                                 List.of(
                                     new SimpleGrantedAuthority(
-                                        "ROLE_" + user.getRole().name()
-                                    )
+                                        "ROLE_"
+                                        + user.getRole().name())
                                 ),
-                                user.getEmail()
-                        );
+                                user.getEmail());
                     })
                 )
             );

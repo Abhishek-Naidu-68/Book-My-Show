@@ -54,4 +54,8 @@ public interface BookingRepository
         """)
     Optional<Long> findShowIdByBookingId(
             @Param("bookingId") Long bookingId);
+
+
+    Optional<Booking> findByBookingReference(
+        String bookingReference);
 }
